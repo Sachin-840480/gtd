@@ -4,6 +4,12 @@
 # (600 DPI)
 # ================================================================
 
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 import os
 import json
 import traceback
@@ -14,8 +20,9 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from sklearn.metrics import (r2_score,mean_absolute_error,)
 from xgboost import XGBRegressor
+
+from src.data.preprocessing import engineer_features
 
 plt.style.use("seaborn-v0_8-darkgrid")
 
@@ -108,39 +115,13 @@ print(f"Model MAE: {mae:.4f}")
 # FEATURE ENGINEERING
 # ================================================================
 
-D = df.copy()
-
-D["nkill"] = D["nkill"].fillna(0)
-D["nwound"] = D["nwound"].fillna(0)
-D["total_casualties"] = D["nkill"] + D["nwound"]
-D["log_casualties"] = np.log1p(D["total_casualties"])
-
-for col in ["region","country","attacktype1","targtype1","weaptype1"]:
-    freq = D[col].value_counts()
-    D[col + "_freq"] = D[col].map(freq).astype(float)
-
-D["region_attack"] = (D["region"].astype(str)+ "_"+ D["attacktype1"].astype(str))
-freq = D["region_attack"].value_counts()
-
-D["region_attack_freq"] = D["region_attack"].map(freq).astype(float)
-D["region_mean"] = np.log1p(D.groupby("region")["total_casualties"].transform("mean"))
-D["attack_mean"] = np.log1p(D.groupby("attacktype1")["total_casualties"].transform("mean"))
-D["country_mean"] = np.log1p(D.groupby("country")["total_casualties"].transform("mean"))
-
-for col in ["region","country","attacktype1","targtype1","weaptype1"]:
-    D[col + "_cat"] = (D[col].astype("category").cat.codes)
-
-ymin = D["iyear"].min()
-ymax = D["iyear"].max()
-
-D["year_trend"] = (D["iyear"] - ymin) / (ymax - ymin)
-D = D.sort_values(["country","iyear"])
-D["country_5yr_mean"] = (D.groupby("country")["total_casualties"].transform(lambda x: x.rolling(5,min_periods=1).mean()))
-D["country_5yr_mean"] = np.log1p(D["country_5yr_mean"])
+D = engineer_features(df)
 
 train_mask = D["iyear"] <= 2018
+
 X_test = D.loc[~train_mask, features]
 y_test = D.loc[~train_mask, "log_casualties"]
+
 y_test_actual = np.expm1(y_test)
 y_pred_actual = np.expm1(model.predict(X_test))
 
@@ -334,11 +315,23 @@ ax1.grid(axis="x",visible=False)
 # R² BAR
 # ==========================================================
 
-bars = ax1.bar(comparison["Model"],comparison["R2"],width=0.5,color="#4FC3CF",label="R² Score ↑",zorder=3)
-ax1.set_ylim(0,0.6)
-ax1.set_yticks([0,0.2,0.4,0.6])
+# Dynamic R² axis
+max_r2 = comparison["R2"].max()
+min_r2 = min(0, comparison["R2"].min())
+
+# Dynamic upper limit with room for labels
+r2_range = max_r2 - min_r2
+padding = max(r2_range * 0.12, 0.01)
+upper_limit = max_r2 + padding
+
+bars = ax1.bar(comparison["Model"], comparison["R2"], width=0.5, color="#4FC3CF", label="R² Score ↑", zorder=3)
+
+ax1.set_ylim(min_r2, upper_limit)
 ax1.margins(x=0.08)
-ax1.set_ylabel("R² Score",fontsize=11)
+ax1.set_ylabel("R² Score", fontsize=11)
+
+# Dynamic tick marks
+ax1.set_yticks(np.linspace(min_r2, upper_limit, 6))
 
 # ==========================================================
 # MAE LINE
@@ -362,9 +355,11 @@ for ax in [ax1, ax2]:
 # BAR LABELS
 # ==========================================================
 
+label_offset = (upper_limit - min_r2) * 0.015
+
 for bar in bars:
     value = bar.get_height()
-    ax1.text(bar.get_x()+bar.get_width()/2,value+0.015,f"{value:.4f}",ha="center",fontsize=10,fontweight="bold")
+    ax1.text(bar.get_x() + bar.get_width() / 2, value + label_offset, f"{value:.4f}", ha="center", va="bottom", fontsize=10, fontweight="bold", zorder=6)
 
 # ==========================================================
 # MAE LABELS

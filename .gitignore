@@ -7,6 +7,7 @@ model/xgb_gtd_model2.json
 
 # ignore png files in exports/benchmark
 exports/benchmark/*.png
+exports/old/
 
 # ignore all json files in benchmark expect only 1.
 benchmark/*.json

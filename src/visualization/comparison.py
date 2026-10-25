@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import numpy as np
 
 # ================================================================
 # 📈 MODEL COMPARISON PLOTS
@@ -28,11 +29,22 @@ def plot_model_comparison(comparison):
     # R² BAR CHART
     # ==========================
 
+    # Dynamic R² axis
+    max_r2 = comparison["R2"].max()
+    min_r2 = min(0, comparison["R2"].min())
+
+    # Dynamic upper limit with room for labels
+    r2_range = max_r2 - min_r2
+    padding = max(r2_range * 0.12, 0.01)
+    upper_limit = max_r2 + padding
+
     bars = ax1.bar(comparison["Model"], comparison["R2"], width=0.5, color="#4FC3CF", label="R² Score ↑", zorder=3)
     ax1.margins(x=0.08)
-    ax1.set_ylim(0,0.6)
-    ax1.set_yticks([0,0.2,0.4,0.6])
+    ax1.set_ylim(min_r2, upper_limit)
     ax1.set_ylabel("R² Score", fontsize=11)
+
+    # Dynamic tick marks
+    ax1.set_yticks(np.linspace(min_r2, upper_limit, 6))
 
     # ==========================
     # MAE LINE AXIS
@@ -57,9 +69,11 @@ def plot_model_comparison(comparison):
     # ==========================
 
     # R² labels
+    label_offset = (upper_limit - min_r2) * 0.015
+
     for bar in bars:
         value = bar.get_height()
-        ax1.text(bar.get_x()+bar.get_width()/2, value+0.015, f"{value:.4f}", ha="center", fontsize=10, fontweight="bold", zorder=6)
+        ax1.text(bar.get_x() + bar.get_width() / 2, value + label_offset, f"{value:.4f}", ha="center", va="bottom", fontsize=10, fontweight="bold", zorder=6)
 
     # MAE labels
     for i,value in enumerate(comparison["MAE"]):

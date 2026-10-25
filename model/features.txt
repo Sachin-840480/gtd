@@ -17,3 +17,8 @@ attack_mean
 country_mean
 year_trend
 country_5yr_mean
+region_year_mean
+rolling_casualties
+casualty_density
+country_attack
+weapon_target

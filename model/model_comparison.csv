@@ -7,3 +7,4 @@ Gradient Boosting (v2),0.3600,4.36
 XGBoost (Base),0.3918,4.28
 XGBoost (Rolling Window),0.4783,3.50
 XGBoost (Fine-Tuned),0.4936,3.41
+XGBoost (New-Features),0.6005,2.64
