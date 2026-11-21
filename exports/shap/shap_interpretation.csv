@@ -1,0 +1,25 @@
+Feature,SHAP value,Effect on prediction
+iyear,-0.00039,Negative
+imonth,-0.01269,Negative
+region_freq,0.00602,Positive
+country_freq,0.06462,Positive
+attacktype1_freq,0.01187,Positive
+targtype1_freq,-0.22637,Negative
+weaptype1_freq,-0.00128,Negative
+success,0.06144,Positive
+region_attack_freq,0.02007,Positive
+region_cat,0.02522,Positive
+country_cat,-0.00347,Negative
+attacktype1_cat,0.08146,Positive
+targtype1_cat,-0.07868,Negative
+weaptype1_cat,0.01549,Positive
+region_mean,0.01441,Positive
+attack_mean,0.0481,Positive
+country_mean,0.07098,Positive
+year_trend,-0.00588,Negative
+country_5yr_mean,0.55675,Positive
+region_year_mean,0.01664,Positive
+rolling_casualties,-0.1205,Negative
+casualty_density,-0.00078,Negative
+country_attack,0.00915,Positive
+weapon_target,-0.03985,Negative
